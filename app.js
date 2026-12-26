@@ -4,14 +4,14 @@
 // =======================================================
 const SITE = {
   examName: "歴史能力検定 日本史2級",
-  passLine: 60, // 目安（公式の合格基準です）
+  passLine: 60, // 合格点（正答した問題数の割合で判定）
   // 既定の学習モード。追加モードは data/modes.json に書く
   mainMode: { id: "past", label: "過去問トレーニング", file: "questions.json", storageKey: "rk2-nihonshi-progress-v1" }
 };
 
 const ERAS = ["原始", "古墳", "飛鳥", "奈良", "平安", "鎌倉", "室町", "戦国・安土桃山", "江戸", "明治", "大正", "昭和戦前", "戦後"];
 const CATEGORIES = ["政治", "社会・経済", "外交", "文化"];
-const TYPE_LABELS = { choice: "四択", written: "漢字記述", essay: "論述" };
+const TYPE_LABELS = { choice: "四択", written: "記述", essay: "論述" };
 const STAGES = [
   { key: "triple", label: "トリプル" }, { key: "double", label: "ダブル" },
   { key: "hit", label: "ヒット" }, { key: "miss", label: "ミス" }, { key: "new", label: "未出題" }
@@ -500,7 +500,7 @@ function updateScore() {
   $("score").replaceChildren("得点 ", el("span", "score-num", String(right)), ` / ${total}`);
   $("score-percent").textContent = `正答率 ${percent}%`;
   $("score-sub").textContent = percent === 100 ? "全問正解です。見事。" :
-    percent >= SITE.passLine ? `目安の${SITE.passLine}%に到達しています。` : `目安は${SITE.passLine}%です。復習して再挑戦しましょう。`;
+    percent >= SITE.passLine ? `合格ライン（${SITE.passLine}%）に到達しています。` : `合格ラインは${SITE.passLine}%です。復習して再挑戦しましょう。`;
   const promoted = state.entries.filter(e => e.correct && e.streakBefore === MAX_STREAK - 1).length;
   const dropped = state.entries.filter(e => !e.correct && e.streakBefore > 0).length;
   $("score-changes").textContent = [promoted && `トリプル到達 ${promoted}問`, dropped && `ミスに後退 ${dropped}問`].filter(Boolean).join("　／　");
