@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#101014">
+  <title>歴史能力検定 日本史2級 トレーニング</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=1.0.0">
+
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-TKL5WQJBSB"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-TKL5WQJBSB');
+  </script>
+</head>
+<body>
+<div class="app">
+
+  <!-- ① 設定画面 -->
+  <main id="screen-start" class="screen">
+    <header class="app-header">
+      <p class="app-eyebrow">REKIKEN — JAPANESE HISTORY GRADE 2</p>
+      <h1 class="app-title">歴史能力検定 日本史2級<span class="app-title-sub">過去問トレーニング</span></h1>
+      <p class="app-lead" id="app-lead"></p>
+    </header>
+
+    <!-- 学習モード切替。data/modes.json に追加の問題セットがあるときだけ表示 -->
+    <nav id="mode-switch" class="mode-switch" role="tablist" aria-label="学習モード" hidden></nav>
+
+    <section class="panel mastery-panel" aria-labelledby="mastery-heading">
+      <div class="panel-head">
+        <h2 id="mastery-heading" class="panel-title">進捗</h2>
+        <p id="mastery-headline" class="mastery-headline"></p>
+        <button type="button" id="reset-progress-btn" class="btn-ghost btn-small">進捗を消す</button>
+      </div>
+      <div class="mastery-bar" id="mastery-bar" role="progressbar" aria-label="トリプル到達率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <span class="mastery-seg seg-triple" id="seg-triple"></span>
+        <span class="mastery-seg seg-double" id="seg-double"></span>
+        <span class="mastery-seg seg-hit" id="seg-hit"></span>
+        <span class="mastery-seg seg-miss" id="seg-miss"></span>
+        <span class="mastery-seg seg-new" id="seg-new"></span>
+      </div>
+      <ul class="mastery-legend">
+        <li><span class="dot dot-triple"></span>トリプル<b id="count-triple">0</b></li>
+        <li><span class="dot dot-double"></span>ダブル<b id="count-double">0</b></li>
+        <li><span class="dot dot-hit"></span>ヒット<b id="count-hit">0</b></li>
+        <li><span class="dot dot-miss"></span>ミス<b id="count-miss">0</b></li>
+        <li><span class="dot dot-new"></span>未出題<b id="count-new">0</b></li>
+      </ul>
+      <p id="mastery-note" class="panel-desc mastery-note">正解すると1段上がり、3回連続で正解するとトリプル。誤答・未回答はミスに戻ります。</p>
+    </section>
+
+    <!-- 絞り込みカードは app.js が問題データから作る -->
+    <div id="filter-area"></div>
+
+    <section class="panel" aria-labelledby="order-heading">
+      <div class="panel-head"><h2 id="order-heading" class="panel-title">出題順</h2><p class="panel-note">1つ選択</p></div>
+      <div class="chip-group" role="radiogroup" aria-labelledby="order-heading">
+        <input type="radio" id="order-number" name="order" value="number"><label class="chip" for="order-number">年度・問題番号順</label>
+        <input type="radio" id="order-random" name="order" value="random" checked><label class="chip" for="order-random">ランダム</label>
+      </div>
+      <p class="panel-desc after">どちらも対象からランダムに抽出してから並べます。四択の選択肢は毎回シャッフルします（図と対応する①〜④は固定）。</p>
+    </section>
+
+    <section class="panel" aria-labelledby="count-heading">
+      <div class="panel-head"><h2 id="count-heading" class="panel-title">出題問数</h2><p id="count-availability" class="panel-note" aria-live="polite"></p></div>
+      <p class="panel-desc">形式ごとに問題数を選びます。初期値は本番1回分の構成（四択45問・記述5問）です。</p>
+      <div id="count-options"></div>
+    </section>
+
+    <div id="start-error" class="alert" role="alert" hidden></div>
+    <button id="start-btn" type="button" class="btn-primary btn-block" disabled>開始する</button>
+  </main>
+
+  <!-- ② 出題画面 -->
+  <main id="screen-quiz" class="screen" hidden>
+    <div class="quiz-top">
+      <p class="quiz-meta"><span id="question-meta"></span><span id="question-stage" class="stage-tag"></span></p>
+      <p id="question-counter" class="quiz-counter" aria-live="polite"></p>
+    </div>
+    <div class="progress" role="progressbar" aria-label="進捗" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+    <article class="panel quiz-panel">
+      <div id="passage" class="passage"></div>
+      <h2 id="question-text" class="question-text" tabindex="-1"></h2>
+      <div id="question-figure"></div>
+      <div id="answer-area" class="answer-area"></div>
+      <p id="quiz-hint" class="quiz-hint" aria-hidden="true"></p>
+      <button id="next-btn" type="button" class="btn-primary btn-block">次へ</button>
+      <div class="quiz-sub">
+        <button id="prev-btn" type="button" class="btn-ghost">前の問題へ</button>
+        <button id="quit-btn" type="button" class="btn-ghost">中断して戻る</button>
+      </div>
+    </article>
+  </main>
+
+  <!-- ③ 結果画面 -->
+  <main id="screen-result" class="screen" hidden>
+    <header class="result-head"><p class="app-eyebrow">RESULT</p><h2 class="panel-title-lg">結果</h2></header>
+    <section class="panel score-panel" aria-labelledby="score">
+      <p id="score" class="score-line"></p>
+      <div class="score-detail">
+        <p id="score-percent" class="score-percent"></p>
+        <p id="score-sub" class="score-sub"></p>
+        <p id="score-changes" class="score-changes"></p>
+      </div>
+    </section>
+    <section id="session-ai-panel" class="panel" aria-label="採点結果をAIで分析" hidden>
+      <h3 class="panel-title">AIに強点・弱点を相談</h3>
+      <p class="panel-desc session-ai-desc">今回の正誤と分野・時代をまとめた相談文をコピーします。ChatGPTやClaudeに貼り付けると、復習の優先順位や学習計画を相談できます。</p>
+      <button id="session-ai-copy-btn" type="button" class="btn-primary btn-block">AI学習相談プロンプトをコピー</button>
+      <p class="panel-note session-ai-note">外部サービスへの自動送信はしません。</p>
+    </section>
+    <section aria-label="各問題の結果"><ol id="result-list" class="result-list"></ol></section>
+    <button id="back-to-start-btn" type="button" class="btn-secondary btn-block">スタート画面に戻る</button>
+  </main>
+
+  <footer class="app-footer">
+    <p>歴史能力検定 日本史2級 トレーニング（非公式の学習用アプリ）</p>
+    <p class="map-credit">地図の出典：<a href="https://www.naturalearthdata.com/">Natural Earth</a>（海岸線・河川・国境）／「国土数値情報（行政区域データ）」（国土交通省）を加工して作成（旧国・都府県の境界。GeoJSON変換：smartnews-smri/japan-topography）。旧国の境界は現在の市区町村境界をまとめた近似です。</p>
+  </footer>
+</div>
+<script src="app.js?v=1.0.0"></script>
+</body>
+</html>
