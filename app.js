@@ -4,7 +4,7 @@
 // =======================================================
 const SITE = {
   examName: "歴史能力検定 日本史2級",
-  passLine: 70, // 目安（公式の合格基準ではありません）
+  passLine: 60, // 目安（公式の合格基準です）
   // 既定の学習モード。追加モードは data/modes.json に書く
   mainMode: { id: "past", label: "過去問トレーニング", file: "questions.json", storageKey: "rk2-nihonshi-progress-v1" }
 };
